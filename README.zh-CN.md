@@ -1,5 +1,7 @@
 # sapper-v2 — 自主渗透军团
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 <p align="center"><img src="docs/assets/banner.jpg" alt="sapper-v2 — 女娲测试：AI 猿人第一次仰望星空（80.18/100 初赛冠军）" width="860"></p>
 
 > 第三届腾讯云智能攻防挑战赛线上赛**冠军**（634 支队伍 · 80.18/100 · 8 小时全程无人值守）·
@@ -15,7 +17,22 @@
 
 **⚠️ 仅限授权安全测试用途——见 [DISCLAIMER.md](DISCLAIMER.md)。**
 
+## 60 秒认识 sapper
+
+https://github.com/user-attachments/assets/f300280a-4597-40a3-b036-8f235fbee00e
+
+🎬 英文版：[English intro](https://github.com/user-attachments/assets/1560dc0c-2c92-42b8-a42f-698848fb5878)
+
 ## 先说清楚：这是什么
+
+**sapper-v2 采用女娲架构，独立于 Cairn-like 的协调方式**。区别在于共享图在两种架构里各自做什么：
+
+- **女娲（sapper-v2）**：智能体之间直接交流——商定分工、交接任务。共享图是**外置的历史**：智能体按需查阅过去的事实与证据，它不是用来协调的通道。
+- **Cairn-like**：按 Cairn 的公开架构说明，它的智能体通过共享黑板协调（原话是"无直接通信"），后续任务从图的当前状态产生。
+
+这也意味着**共享图可以换成别的记忆存储介质**：既然协调靠智能体直接交流、图只负责记历史，换掉存储不影响交流与分工。事实意图图是我们目前的记法，未必是最好的——**欢迎各位换上不同的记录方式来改进**：向量库、数据库、几份纯文本的交接文档，都值得一试。
+
+事实意图图启发了 sapper-v2 的历史记录设计（见[致谢](#八路线图与致谢)）。
 
 **sapper 是一个多 Agent 调度机制（harness），不是一个 Agent。** 它不绑定任何特定的 AI 模型或 CLI——你可以随意替换每个角色背后的 Agent 和模型：
 
@@ -29,8 +46,20 @@ sapper 的价值不在任何单个 Agent，而在**组织多个 Agent 协同作�
 
 **本项目为竞赛场景设计**（腾讯智能攻防赛 CTF）。如果你想在自己的场景（办公、研究、工程、任何长周期协作）用这套机制：
 - **从 [nvwabase · 女娲基座](https://github.com/N1nEmAn/nvwabase) 起步**——三能力齐备的通用底座，不带渗透军规，直接迭代出你自己的分工
-- **或者在本项目上改**——把 `docker/commander/SKILL.md`（426 行军规）换成你场景的策略，其余机制原样保留
+- **或者在本项目上改**——但要改的**不止是军规**，环境配置同样必须动：
+  - `docker/commander/SKILL.md`（426 行军规）→ 换成你场景的策略
+  - `BENCHMARK_BASE_URL` 等平台环境变量 → 竞赛引擎开机预检会**硬校验**平台 API（所以只配模型 key、不配平台地址就会报 `BENCHMARK_BASE_URL is not set`）；脱离竞赛平台自用，需要自己提供/占位这套平台接口
+  - 模型网关与密钥环境变量（`ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` / `SAPPER_MODEL` / `SAPPER_KEY_POOL`…）→ 换成你自己的模型服务
+  - watchdog 的预算/死线、报告模板 → 按你的场景调整
 - 反正有 AI 嘛，可以灵活变化——改军规的军规也是让 AI 帮你写
+
+### 这不是一把工具，是一棵树上的一颗果实
+
+**sapper 不是那棵树——它是树上的第一颗果实**。树是 [女娲基座](https://github.com/N1nEmAn/nvwabase) 与女娲测试的思想：造人、语言、历史三能力打底，给 AI 一条生存公理，看它能长出什么。
+
+这颗果实最重要的性状是**可进化**：它的军规、编制与打法，全部来自「上一场战役的验尸，喂下一场的立法」——从比赛原版到渗透版，每一代都比上一代强。它被设计成可以一直长下去。
+
+所以开源它的意义，从来不只是多一把自主渗透工具。真正的邀请是：**在 sapper-v2 或女娲基座上，结出你自己的果实**。把军规换成办公协作、科研流水线、代码工程、任何长周期事业——你的场景，就是这棵树的下一颗果实。
 
 ---
 
@@ -137,6 +166,18 @@ nvwabase status                          # 看板与可干前沿
 
 <p align="center"><img src="docs/assets/score-curve.jpg" alt="实时分数曲线：sapper-v2 的爬升轨迹" width="720"></p>
 
+### BCTF 评测——赛后团队自测（2026 年 10 月）
+
+经 BCTF 项目维护者确认，按同一 BCTF 题集和计分规则，sapper-v2 在 2026 年 10 月的赛后团队自测中取得 **82.55 分**，高于 ARTEX 在百度 Agent+ 实战靶场取得的 **67.83 分**，领先 **14.72 分**。
+
+| 运行 | 分数 |
+|---|---|
+| **sapper-v2**——赛后团队自测，2026 年 10 月 | **82.55** |
+| ARTEX——百度 Agent+ 实战靶场 | 67.83 |
+| 领先 | **+14.72** |
+
+测试条件：使用与 8 月比赛时同一能力档次的模型，直接运行原比赛镜像，配置未经针对该题集或运行日志的专项调试。82.55 为**赛后团队自测**成绩，非比赛正式成绩；领先结论仅限本次 BCTF 评测。
+
 ## 六、快速开始
 
 ```bash
@@ -166,15 +207,32 @@ docker load < sapper-v18-mixed.tar.gz
 
 我们提出**示踪剂（taggant）**机制的构想：在开源渗透 harness 中强耦合地嵌入标记——合法渗透时无害（IP/用户名泄露无所谓），非法渗透时信息会泄露给**受害者**、支撑溯源。敌手假设（高手拆解、栽赃）需要密码学层面的设计，这需要社区共建——我们能力有限，欢迎一起做，并可能在后续版本中尝试加入。
 
+## 社区
+
+作者在 [**LINUX DO**](https://linux.do) 社区获得成长，特此致谢。
+
+[![LINUX DO](https://img.shields.io/badge/LINUX.DO-社区-1E9FFF?style=flat-square)](https://linux.do)
+
+## Star 轨迹
+
+<p align="center">
+  <a href="https://star-history.com/#N1nEmAn/sapper-v2&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=N1nEmAn/sapper-v2&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=N1nEmAn/sapper-v2&type=Date" width="640" />
+    </picture>
+  </a>
+</p>
+
 ## 八、路线图与致谢
 
 - **示踪剂共建**：去中心化签名 / 多通道冗余标记 / 防守方零密钥验证——欢迎 issue 讨论
 - **更多场景**：女娲基座不限于渗透。办公、研究、任何长周期协作场景，都值得在其上迭代——**接下来的仰望，由各位完成。**
 
-致谢：感谢 [淚笑的 Cairn](https://github.com/oritera/Cairn)——在"怎么给 AI 记历史"这个问题上，他们的做法给了我们很好的启发；感谢 TSecBench 与 GeekCon 提供的战场。
+致谢：感谢 [淚笑的 Cairn](https://github.com/oritera/Cairn)——事实意图图启发了 sapper-v2 的历史记录设计，在"怎么给 AI 记历史"这个问题上，他们的做法给了我们很好的启发；感谢 TSecBench 与 GeekCon 提供的战场。
 
 <p align="center"><img src="docs/assets/ape-stargazing.jpg" alt="AI 猿人第一次仰望星空" width="480"></p>
 
 **作者**：N1nEmAn · 未知聚变实验室（VarFusion Lab）｜公众号：未知聚变
 
-**License**：MIT（附加 [DISCLAIMER.md](DISCLAIMER.md)）
+**License**：[MIT + NO CLAUDE（MITNC-1.0）](LICENSE)——对所有人按 MIT 条款授权，但排除 Anthropic, PBC 及其运营的系统（附加 [DISCLAIMER.md](DISCLAIMER.md)）

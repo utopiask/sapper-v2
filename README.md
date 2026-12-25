@@ -1,5 +1,7 @@
 # sapper-v2 — The Autonomous Pentest Legion
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 <p align="center"><img src="docs/assets/banner.jpg" alt="sapper-v2 — the Nüwa Test: the first time an AI ape looked up at the stars (80.18/100 champion)" width="860"></p>
 
 > **Champion** of the 3rd Tencent Cloud Intelligent Attack-Defense Challenge online qualifier
@@ -15,7 +17,22 @@
 
 **⚠️ AUTHORIZED SECURITY TESTING ONLY — see [DISCLAIMER.md](DISCLAIMER.md).**
 
+## Meet sapper in 60 seconds
+
+https://github.com/user-attachments/assets/1560dc0c-2c92-42b8-a42f-698848fb5878
+
+🎬 中文版：[中文宣传片](https://github.com/user-attachments/assets/f300280a-4597-40a3-b036-8f235fbee00e)
+
 ## What this is (and isn't)
+
+**sapper-v2 uses the Nüwa architecture, a distinct alternative to Cairn-like coordination.** The difference is in what the shared graph is for:
+
+- **Nüwa (sapper-v2):** agents talk to each other directly — they negotiate the division of labor and hand tasks over. The shared graph is an **externalized history**: a reference agents consult on demand for past facts and evidence, not the channel they coordinate through.
+- **Cairn-like:** going by Cairn's public architecture description, its agents coordinate through a shared blackboard (in their words, no direct communication), and later tasks are generated from the graph's current state.
+
+This also means **the shared graph can be swapped out for a different memory store**: since coordination happens through agents talking directly and the graph only keeps history, replacing the storage leaves communication and the division of labor untouched. The fact-intent graph is simply how we record things today, and may well not be the best — **you are welcome to try different ways of recording and improve on it**: a vector database, a relational database, or a few plain-text handover notes are all worth trying.
+
+The fact-intent graph inspired sapper-v2's history-recording design (see [credits](#8-roadmap--credits)).
 
 **sapper is a multi-agent orchestration harness, not a single agent.** It does
 not bind to any specific AI model or CLI — you can freely swap the agent and
@@ -36,8 +53,30 @@ agent and model — the mechanism still works.
 Attack-Defense Challenge CTF). If you want to use this mechanism in your own
 scenario (office, research, engineering, any long-horizon cooperative work):
 - **Start from [nvwabase · the Nüwa Foundation](https://github.com/N1nEmAn/nvwabase)** — the general-purpose base with all three capabilities, no pentest doctrine, ready for you to iterate your own division of labor
-- **Or fork this project** — replace `docker/commander/SKILL.md` (the 426-line doctrine) with your scenario's strategy, keep the rest of the mechanism as-is
+- **Or fork this project** — but the doctrine is NOT the only thing to change; the environment wiring must change too:
+  - `docker/commander/SKILL.md` (the 426-line doctrine) → your scenario's strategy
+  - `BENCHMARK_BASE_URL` and related platform env vars → the competition engine hard-verifies the arena API at boot (that's why configuring only a model key without a platform address yields `BENCHMARK_BASE_URL is not set`); running off the competition platform means providing or stubbing that platform interface yourself
+  - model gateway & key env vars (`ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` / `SAPPER_MODEL` / `SAPPER_KEY_POOL` ...) → your own model services
+  - watchdog budget/deadline and report templates → adjust to your scenario
 - With AI, everything is flexible — even the doctrine can be rewritten with AI's help
+
+### Not a tool — a fruit on a tree
+
+**sapper is not the tree; it is the first fruit the tree has borne.** The tree
+is [the Nüwa Foundation](https://github.com/N1nEmAn/nvwabase) and the idea of
+the Nüwa Test: give AIs the three capabilities — Create, Language, History —
+plus one axiom of survival, and see what grows.
+
+The fruit's defining trait is **evolvability**: its doctrine, ranks, and
+tactics all come from "every post-mortem feeds the next legislation" — from
+the competition build to the pentest edition, each generation grew stronger
+than the last. It is designed to keep growing.
+
+So open-sourcing it was never just about one more autonomous pentest tool.
+The real invitation is this: **grow your own fruit on sapper-v2 or the Nüwa
+Foundation.** Swap the doctrine for office teamwork, research pipelines,
+software engineering — any long-horizon cooperative cause. Your scenario is
+this tree's next fruit.
 
 ---
 
@@ -207,6 +246,25 @@ Multi-stage deep-dive chains (an industry report puts their success rate at
 
 <p align="center"><img src="docs/assets/score-curve.jpg" alt="Live score curve: sapper-v2's climb" width="720"></p>
 
+### BCTF — post-competition self-test (October 2026)
+
+On the same BCTF question set and scoring rules, as confirmed by the BCTF
+maintainers, sapper-v2 scored **82.55** in our team's post-competition
+self-test — **14.72 points ahead of ARTEX's 67.83** on the Baidu Agent+
+live-fire range.
+
+| Run | Score |
+|---|---|
+| **sapper-v2** — post-competition self-test, October 2026 | **82.55** |
+| ARTEX — Baidu Agent+ live-fire range | 67.83 |
+| Lead | **+14.72** |
+
+Conditions: models in the same capability tier as those used in the August
+competition; the original competition image run directly; no tuning specific
+to this question set or to run logs. 82.55 is a **team self-test after the
+competition**, not an official result, and the lead holds for this BCTF
+evaluation only.
+
 ## 6. Quick Start
 
 ```bash
@@ -246,6 +304,23 @@ Adversarial assumptions (expert stripping, framing) call for cryptographic
 design, which needs community co-building — our own capacity is limited, so
 join us; we may try to include it in a future release.
 
+## Community
+
+The author grew up in the [**LINUX DO**](https://linux.do) community — with thanks.
+
+[![LINUX DO](https://img.shields.io/badge/LINUX.DO-community-1E9FFF?style=flat-square)](https://linux.do)
+
+## Star History
+
+<p align="center">
+  <a href="https://star-history.com/#N1nEmAn/sapper-v2&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=N1nEmAn/sapper-v2&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=N1nEmAn/sapper-v2&type=Date" width="640" />
+    </picture>
+  </a>
+</p>
+
 ## 8. Roadmap & Credits
 
 - **Taggant co-building**: decentralized signatures / redundant multi-channel
@@ -255,12 +330,13 @@ join us; we may try to include it in a future release.
   civilization grows. **The next time an ape looks up at the stars, let it
   be yours.**
 
-Thanks to [Cairn by Lèxiào](https://github.com/oritera/Cairn) — when we
-needed a way to record history for AI agents, their approach was a great
-reference; thanks to TSecBench and GeekCon for the battlegrounds.
+Thanks to [Cairn by Lèxiào](https://github.com/oritera/Cairn) — their
+fact-intent graph inspired sapper-v2's history-recording design, and their
+approach was a great reference when we needed a way to record history for AI
+agents; thanks to TSecBench and GeekCon for the battlegrounds.
 
 <p align="center"><img src="docs/assets/ape-stargazing.jpg" alt="The first time an AI ape looked up at the stars" width="480"></p>
 
 **Author**: N1nEmAn · VarFusion Lab ｜ WeChat: 未知聚变 (VarFusion)
 
-**License**: MIT (plus [DISCLAIMER.md](DISCLAIMER.md))
+**License**: [MIT + NO CLAUDE (MITNC-1.0)](LICENSE) — MIT terms for everyone except Anthropic, PBC and the systems it operates (plus [DISCLAIMER.md](DISCLAIMER.md))
